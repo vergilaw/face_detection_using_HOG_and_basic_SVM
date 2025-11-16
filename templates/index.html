@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HOG+SVM Face Detection Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --panel: #f2e9e4;
+            --main-bg: #22223b;
+            --primary: #4a4e69;
+            --accent: #9a8c98;
+            --button: #c9ada7;
+        }
+        body {
+            background: var(--main-bg);
+            min-height: 100vh;
+            margin: 0; display: flex; flex-direction: column; align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif; color: var(--primary);
+        }
+        .container {
+            background: var(--panel); border-radius: 18px;
+            box-shadow: 0 10px 40px 0 #0003;
+            padding: 32px 22px; margin-top: 54px;
+            max-width: 450px; width:95vw; display: block;
+        }
+        h1 {
+            margin-bottom: 20px; color: var(--primary); letter-spacing: 1.2px;
+        }
+        .btn, input[type="submit"] {
+            background: var(--button); color: var(--primary);
+            border-radius: 8px; border: none; font-size: 16px;
+            padding: 12px 26px; margin: 6px 0 0 0;
+            cursor: pointer; transition: background .18s;
+            box-shadow: 0 1px 6px #8882;
+        }
+        .btn:hover, input[type="submit"]:hover { background: var(--primary); color:#fff; }
+        .file-upload { margin: 8px 0; }
+        .preview-img { display:none; max-width:88vw; max-height:320px; margin:14px auto; border-radius:12px; box-shadow:0 2px 18px #9a8c9848; }
+        .or { margin:24px 0 8px 0; color: var(--accent); font-weight:bold; font-size:15px; }
+        .camera-box { margin-bottom:12px; }
+        #video-cam { display:none; max-width:100%; border-radius:10px; box-shadow:0 2px 12px #8882; margin-bottom:8px;}
+        .footer { color: #ddd; font-size:15px; margin-top:32px; text-align:center; }
+        @media (max-width:600px) {
+            .container { padding:12px 4vw; margin-top:20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HOG+SVM Face Detection</h1>
+        <form id="mainform" method="POST" enctype="multipart/form-data" autocomplete="off">
+            <!-- File upload -->
+            <div class="file-upload">
+                <button class="btn" type="button" id="choosefile">Chọn hoặc kéo thả ảnh</button>
+                <input type="file" name="image" id="fileinput" accept="image/*" style="display:none;" required>
+            </div>
+            <div class="or">hoặc</div>
+            <!-- Camera capture -->
+            <div class="camera-box">
+                <button class="btn" type="button" id="camstart">Chụp từ webcam</button>
+                <video id="video-cam" autoplay></video>
+                <button class="btn" type="button" id="capture" style="display:none;">Chụp và chọn ảnh</button>
+                <canvas id="canvas-cam" style="display:none;"></canvas>
+            </div>
+            <img id="img-preview" class="preview-img" />
+            <input class="btn" style="margin-top:14px;" type="submit" value="Phát hiện khuôn mặt">
+        </form>
+    </div>
+    <div class="footer">
+        Made by <b>your team</b> &mdash; Powered by HOG+SVM<br>
+        <span style="font-size:13px;">Source: Computer Vision Project @ 2025</span>
+    </div>
+    <script>
+        // Click button to open file
+        document.getElementById('choosefile').onclick = function() {
+            document.getElementById('fileinput').click();
+        };
+        // Preview image from file
+        document.getElementById('fileinput').onchange = function(e) {
+            var preview = document.getElementById('img-preview');
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onloadend = function () {
+                    preview.src = reader.result;
+                    preview.style.display = "block";
+                }
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = "";
+                preview.style.display = "none";
+            }
+        };
+        // Webcam
+        let video = document.getElementById('video-cam');
+        let canvas = document.getElementById('canvas-cam');
+        let preview = document.getElementById('img-preview');
+        document.getElementById('camstart').onclick = async function() {
+            document.getElementById('fileinput').value = "";
+            preview.style.display = "none";
+            video.style.display = "block";
+            document.getElementById('capture').style.display = "inline-block";
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(stream) { video.srcObject = stream; })
+                .catch(function(err) { alert("Không truy cập được webcam!"); });
+        };
+        document.getElementById('capture').onclick = function() {
+            // Capture frame từ webcam
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            // Convert thành blob
+            canvas.toBlob(function(blob) {
+                let file = new File([blob], "webcam_capture.jpg", { type: "image/jpeg" });
+                // Show preview
+                preview.src = URL.createObjectURL(blob);
+                preview.style.display = "block";
+                // Tắt webcam
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.style.display = "none";
+                document.getElementById('capture').style.display = "none";
+                // Thay thế fileinput cho submit form
+                let dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                document.getElementById('fileinput').files = dataTransfer.files;
+            }, 'image/jpeg');
+        };
+    </script>
+</body>
+</html>

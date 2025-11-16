@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detection Result</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 40px; }
+        img { max-width: 90vw; border: 1px solid #888; }
+        a { display: block; margin-top: 20px; text-decoration: none; color: #1a0dab; }
+    </style>
+</head>
+<body>
+    <h2>Detected Faces</h2>
+    <img src="{{ url_for('results_file', filename=filename) }}" alt="Result">
+    <a href="{{ url_for('index') }}">&#8592; Detect another image</a>
+</body>
+</html>

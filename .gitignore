@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+uploads/
+results/
+*.jpg
+*.png
+data/
+test_images/
+*.npz
+.idea/
+.DS_Store
